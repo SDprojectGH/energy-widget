@@ -9,6 +9,7 @@ targets:
     platform: iOS
     sources:
       - path: StarlightsWidget
+      - path: Shared
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: ir.starlights.energywidget
@@ -17,18 +18,20 @@ targets:
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1,2"
+    dependencies:
+      - target: StarlightsWidgetExtension
   StarlightsWidgetExtension:
     type: app-extension
     platform: iOS
     sources:
       - path: StarlightsWidgetExtension
+      - path: Shared
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: ir.starlights.energywidget.widget
         INFOPLIST_KEY_CFBundleDisplayName: Starlights Widget
         INFOPLIST_KEY_NSExtension_NSExtensionPointIdentifier: com.apple.widgetkit-extension
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1,2"
-    dependencies:
-      - target: StarlightsWidget
-        embed: false
