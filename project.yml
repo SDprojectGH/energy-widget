@@ -36,7 +36,6 @@ targets:
         PRODUCT_NAME: StarlightsWidgetExtension
         INFOPLIST_KEY_CFBundleDisplayName: Starlights Widget
         INFOPLIST_KEY_NSExtension_NSExtensionPointIdentifier: com.apple.widgetkit-extension
-        INFOPLIST_KEY_NSExtension_NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).Widget
         GENERATE_INFOPLIST_FILE: NO
         APPLICATION_EXTENSION_API_ONLY: YES
         SKIP_INSTALL: YES
