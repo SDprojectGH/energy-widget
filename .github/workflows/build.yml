@@ -57,9 +57,16 @@ jobs:
         run: |
           APP_PATH="build/DerivedData/Build/Products/Release-iphoneos/StarlightsWidget.app"
           mkdir -p build/Payload
+          test -d "$APP_PATH" || { echo "App bundle not found: $APP_PATH"; exit 1; }
+          PLIST="$APP_PATH/Info.plist"
+          test -f "$PLIST" || { echo "App Info.plist is missing"; exit 1; }
+          /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$PLIST"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleExecutable" "$PLIST"
+          mkdir -p build/Payload
           cp -R "$APP_PATH" build/Payload/
           cd build
-          zip -r StarlightsWidget.ipa Payload
+          /usr/bin/zip -qry StarlightsWidget.ipa Payload
+          /usr/bin/unzip -l StarlightsWidget.ipa | grep -q "Payload/StarlightsWidget.app/Info.plist" || { echo "IPA archive is missing the app Info.plist"; exit 1; }
 
       - name: Upload IPA
         uses: actions/upload-artifact@v4
