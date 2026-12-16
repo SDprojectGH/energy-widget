@@ -30,53 +30,106 @@ struct QuoteProvider: TimelineProvider {
     }
 }
 
+private enum QuoteWidgetStyle {
+    case light
+    case dark
+
+    var background: Color { self == .light ? .white : .black }
+    var foreground: Color { self == .light ? .black : .white }
+    var secondary: Color { self == .light ? .black.opacity(0.42) : .white.opacity(0.48) }
+}
+
 struct QuoteWidgetView: View {
     @Environment(\.widgetFamily) private var family
     let entry: QuoteEntry
+    let style: QuoteWidgetStyle
+
+    private var quoteFontSize: CGFloat {
+        let length = entry.text.count
+        switch family {
+        case .systemSmall:
+            return length > 115 ? 11 : (length > 75 ? 12 : 14)
+        case .systemMedium:
+            return length > 210 ? 13 : (length > 130 ? 15 : 18)
+        default:
+            return length > 330 ? 15 : (length > 210 ? 17 : 21)
+        }
+    }
 
     var body: some View {
-        ZStack {
-            LinearGradient(colors: [Color(red: 0.08, green: 0.07, blue: 0.17), Color(red: 0.025, green: 0.035, blue: 0.075)], startPoint: .topLeading, endPoint: .bottomTrailing)
-            VStack(alignment: .trailing, spacing: 9) {
-                HStack {
-                    Spacer()
-                    Image(systemName: "sparkles")
-                        .foregroundStyle(Color(red: 0.77, green: 0.68, blue: 1))
-                    Text("STARLIGHTS")
-                        .font(.system(size: 10, weight: .bold, design: .rounded))
-                        .tracking(2)
-                        .foregroundStyle(.white.opacity(0.65))
-                }
-                Spacer(minLength: 2)
-                Text(entry.text)
-                    .font(.system(size: family == .systemSmall ? 14 : 17, weight: .medium, design: .rounded))
-                    .foregroundStyle(.white)
-                    .multilineTextAlignment(.trailing)
-                    .lineLimit(family == .systemSmall ? 5 : 8)
-                    .minimumScaleFactor(0.75)
-                    .frame(maxWidth: .infinity, alignment: .trailing)
-                Spacer(minLength: 2)
-                Text("starlights.ir")
-                    .font(.system(size: 9, weight: .medium))
-                    .foregroundStyle(.white.opacity(0.38))
-                    .frame(maxWidth: .infinity, alignment: .leading)
+        VStack(alignment: .trailing, spacing: 8) {
+            HStack(spacing: 5) {
+                Image(systemName: "sparkles")
+                Text("STARLIGHTS")
+                    .tracking(1.5)
             }
-            .padding(14)
+            .font(.system(size: 9, weight: .bold, design: .rounded))
+            .foregroundStyle(style.secondary)
+            .frame(maxWidth: .infinity, alignment: .trailing)
+
+            Text(entry.text)
+                .font(.system(size: quoteFontSize, weight: .medium, design: .rounded))
+                .foregroundStyle(style.foreground)
+                .multilineTextAlignment(.trailing)
+                .lineLimit(nil)
+                .allowsTightening(true)
+                .minimumScaleFactor(0.35)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+
+            Text("starlights.ir")
+                .font(.system(size: 8, weight: .medium))
+                .foregroundStyle(style.secondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .padding(family == .systemSmall ? 10 : 14)
         .environment(\.layoutDirection, .rightToLeft)
-        .containerBackground(.clear, for: .widget)
+        .containerBackground(style.background, for: .widget)
+    }
+}
+
+private struct StarlightsQuoteWidget: Widget {
+    let kind: String
+    let title: String
+    let description: String
+    let style: QuoteWidgetStyle
+
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: kind, provider: QuoteProvider()) { entry in
+            QuoteWidgetView(entry: entry, style: style)
+        }
+        .configurationDisplayName(title)
+        .description(description)
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
+    }
+}
+
+struct StarlightsLightWidget: Widget {
+    var body: some WidgetConfiguration {
+        StarlightsQuoteWidget(
+            kind: "StarlightsQuoteWidgetLight",
+            title: "استارلایتس · سفید",
+            description: "ویجت سفید با متن مشکی",
+            style: .light
+        ).body
+    }
+}
+
+struct StarlightsDarkWidget: Widget {
+    var body: some WidgetConfiguration {
+        StarlightsQuoteWidget(
+            kind: "StarlightsQuoteWidgetDark",
+            title: "استارلایتس · مشکی",
+            description: "ویجت مشکی با متن سفید",
+            style: .dark
+        ).body
     }
 }
 
 @main
-struct StarlightsWidget: Widget {
-    let kind = "StarlightsQuoteWidget"
-    var body: some WidgetConfiguration {
-        StaticConfiguration(kind: kind, provider: QuoteProvider()) { entry in
-            QuoteWidgetView(entry: entry)
-        }
-        .configurationDisplayName("متن روز استارلایتس")
-        .description("متن تازه سایت استارلایتس را روی صفحه اصلی ببینید.")
-        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
+struct StarlightsWidgetBundle: WidgetBundle {
+    var body: some Widget {
+        StarlightsLightWidget()
+        StarlightsDarkWidget()
     }
 }

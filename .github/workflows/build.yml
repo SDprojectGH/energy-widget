@@ -15,8 +15,6 @@ jobs:
       - name: Select Xcode
         run: sudo xcode-select -s /Applications/Xcode.app
 
-      # Cache Homebrew's XcodeGen installation so it is not downloaded
-      # and installed again on every fresh GitHub-hosted runner.
       - name: Restore XcodeGen cache
         id: xcodegen-cache
         uses: actions/cache@v4
@@ -38,6 +36,15 @@ jobs:
             brew install xcodegen
           fi
           xcodegen --version
+
+      - name: Download app icon
+        run: |
+          ICON_DIR="StarlightsWidget/Assets.xcassets/AppIcon.appiconset"
+          mkdir -p "$ICON_DIR"
+          curl --fail --location --retry 3 "https://starlights.ir/energy/pwa-512x512.png" -o "$ICON_DIR/AppIcon.png"
+          sips -s format png -z 1024 1024 "$ICON_DIR/AppIcon.png" --out "$ICON_DIR/AppIcon-1024.png"
+          mv "$ICON_DIR/AppIcon-1024.png" "$ICON_DIR/AppIcon.png"
+          test -s "$ICON_DIR/AppIcon.png"
 
       - name: Generate Xcode project
         run: xcodegen generate
@@ -69,7 +76,6 @@ jobs:
           if /usr/libexec/PlistBuddy -c "Print :NSExtension:NSExtensionMainStoryboard" "$EXT_PLIST" >/dev/null 2>&1; then echo "Forbidden NSExtensionMainStoryboard found"; exit 1; fi
           /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$PLIST"
           /usr/libexec/PlistBuddy -c "Print :CFBundleExecutable" "$PLIST"
-          mkdir -p build/Payload
           cp -R "$APP_PATH" build/Payload/
           cd build
           /usr/bin/zip -qry StarlightsWidget.ipa Payload
