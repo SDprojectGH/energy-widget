@@ -60,6 +60,13 @@ jobs:
           test -d "$APP_PATH" || { echo "App bundle not found: $APP_PATH"; exit 1; }
           PLIST="$APP_PATH/Info.plist"
           test -f "$PLIST" || { echo "App Info.plist is missing"; exit 1; }
+          EXT_PLIST="$APP_PATH/PlugIns/StarlightsWidgetExtension.appex/Info.plist"
+          test -f "$EXT_PLIST" || { echo "Widget extension Info.plist is missing"; exit 1; }
+          /usr/libexec/PlistBuddy -c "Add :NSExtension dict" "$EXT_PLIST" 2>/dev/null || true
+          /usr/libexec/PlistBuddy -c "Add :NSExtension:NSExtensionPointIdentifier string com.apple.widgetkit-extension" "$EXT_PLIST" 2>/dev/null || /usr/libexec/PlistBuddy -c "Set :NSExtension:NSExtensionPointIdentifier com.apple.widgetkit-extension" "$EXT_PLIST"
+          /usr/libexec/PlistBuddy -c "Add :NSExtension:NSExtensionPrincipalClass string $(PRODUCT_MODULE_NAME).Widget" "$EXT_PLIST" 2>/dev/null || /usr/libexec/PlistBuddy -c "Set :NSExtension:NSExtensionPrincipalClass $(PRODUCT_MODULE_NAME).Widget" "$EXT_PLIST"
+          /usr/libexec/PlistBuddy -c "Print :NSExtension:NSExtensionPointIdentifier" "$EXT_PLIST"
+          /usr/libexec/PlistBuddy -c "Print :NSExtension:NSExtensionPrincipalClass" "$EXT_PLIST"
           /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$PLIST"
           /usr/libexec/PlistBuddy -c "Print :CFBundleExecutable" "$PLIST"
           mkdir -p build/Payload
