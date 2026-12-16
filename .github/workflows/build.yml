@@ -11,15 +11,37 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
       - name: Select Xcode
         run: sudo xcode-select -s /Applications/Xcode.app
-      - name: Install XcodeGen
+
+      # Cache Homebrew's XcodeGen installation so it is not downloaded
+      # and installed again on every fresh GitHub-hosted runner.
+      - name: Restore XcodeGen cache
+        id: xcodegen-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/Library/Caches/Homebrew
+            /usr/local/bin/xcodegen
+            /usr/local/Cellar/xcodegen
+            /opt/homebrew/bin/xcodegen
+            /opt/homebrew/Cellar/xcodegen
+          key: xcodegen-${{ runner.os }}-${{ runner.arch }}-v1
+
+      - name: Ensure XcodeGen is available
         run: |
-          if ! command -v xcodegen >/dev/null 2>&1; then
+          if command -v xcodegen >/dev/null 2>&1 && xcodegen --version; then
+            echo "Using cached XcodeGen."
+          else
+            echo "XcodeGen cache miss; installing it once for this cache."
             brew install xcodegen
           fi
+          xcodegen --version
+
       - name: Generate Xcode project
         run: xcodegen generate
+
       - name: Build unsigned app
         run: |
           xcodebuild -project StarlightsWidget.xcodeproj \
@@ -30,6 +52,7 @@ jobs:
             -derivedDataPath build/DerivedData \
             CODE_SIGNING_ALLOWED=NO \
             build
+
       - name: Package IPA
         run: |
           APP_PATH="build/DerivedData/Build/Products/Release-iphoneos/StarlightsWidget.app"
@@ -37,6 +60,7 @@ jobs:
           cp -R "$APP_PATH" build/Payload/
           cd build
           zip -r StarlightsWidget.ipa Payload
+
       - name: Upload IPA
         uses: actions/upload-artifact@v4
         with:
