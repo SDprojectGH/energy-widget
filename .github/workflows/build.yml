@@ -64,9 +64,9 @@ jobs:
           test -f "$EXT_PLIST" || { echo "Widget extension Info.plist is missing"; exit 1; }
           /usr/libexec/PlistBuddy -c "Add :NSExtension dict" "$EXT_PLIST" 2>/dev/null || true
           /usr/libexec/PlistBuddy -c "Add :NSExtension:NSExtensionPointIdentifier string com.apple.widgetkit-extension" "$EXT_PLIST" 2>/dev/null || /usr/libexec/PlistBuddy -c "Set :NSExtension:NSExtensionPointIdentifier com.apple.widgetkit-extension" "$EXT_PLIST"
-          /usr/libexec/PlistBuddy -c "Add :NSExtension:NSExtensionPrincipalClass string $(PRODUCT_MODULE_NAME).Widget" "$EXT_PLIST" 2>/dev/null || /usr/libexec/PlistBuddy -c "Set :NSExtension:NSExtensionPrincipalClass $(PRODUCT_MODULE_NAME).Widget" "$EXT_PLIST"
           /usr/libexec/PlistBuddy -c "Print :NSExtension:NSExtensionPointIdentifier" "$EXT_PLIST"
-          /usr/libexec/PlistBuddy -c "Print :NSExtension:NSExtensionPrincipalClass" "$EXT_PLIST"
+          if /usr/libexec/PlistBuddy -c "Print :NSExtension:NSExtensionPrincipalClass" "$EXT_PLIST" >/dev/null 2>&1; then echo "Forbidden NSExtensionPrincipalClass found"; exit 1; fi
+          if /usr/libexec/PlistBuddy -c "Print :NSExtension:NSExtensionMainStoryboard" "$EXT_PLIST" >/dev/null 2>&1; then echo "Forbidden NSExtensionMainStoryboard found"; exit 1; fi
           /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$PLIST"
           /usr/libexec/PlistBuddy -c "Print :CFBundleExecutable" "$PLIST"
           mkdir -p build/Payload
