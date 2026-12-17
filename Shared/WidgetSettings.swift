@@ -24,20 +24,20 @@ struct WidgetSettings {
     }
 
     static func load(for style: QuoteWidgetStyle) -> WidgetSettings {
-        guard let store = UserDefaults(suiteName: appGroupID) else { return .defaults(for: style) }
+        guard let store = UserDefaults(suiteName: Self.appGroupID) else { return .defaults(for: style) }
         let base = "widget.\(style.rawValue)."
         let fallback = WidgetSettings.defaults(for: style)
         return WidgetSettings(
             backgroundColor: store.string(forKey: base + "background") ?? fallback.backgroundColor,
-            textColor: defaults.string(forKey: base + "text") ?? fallback.textColor,
+            textColor: store.string(forKey: base + "text") ?? fallback.textColor,
             fontSize: store.object(forKey: base + "fontSize") == nil ? fallback.fontSize : store.double(forKey: base + "fontSize"),
-            lineSpacing: defaults.object(forKey: base + "lineSpacing") == nil ? fallback.lineSpacing : defaults.double(forKey: base + "lineSpacing"),
-            padding: defaults.object(forKey: base + "padding") == nil ? fallback.padding : defaults.double(forKey: base + "padding")
+            lineSpacing: store.object(forKey: base + "lineSpacing") == nil ? fallback.lineSpacing : store.double(forKey: base + "lineSpacing"),
+            padding: store.object(forKey: base + "padding") == nil ? fallback.padding : store.double(forKey: base + "padding")
         )
     }
 
     func save(for style: QuoteWidgetStyle) {
-        guard let defaults = UserDefaults(suiteName: appGroupID) else { return }
+        guard let defaults = UserDefaults(suiteName: Self.appGroupID) else { return }
         let base = "widget.\(style.rawValue)."
         defaults.set(backgroundColor, forKey: base + "background")
         defaults.set(textColor, forKey: base + "text")
