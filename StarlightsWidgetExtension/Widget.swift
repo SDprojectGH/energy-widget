@@ -30,7 +30,7 @@ struct QuoteProvider: TimelineProvider {
     }
 }
 
-private enum QuoteWidgetStyle {
+enum QuoteWidgetStyle {
     case light
     case dark
 
@@ -60,8 +60,7 @@ struct QuoteWidgetView: View {
         VStack(alignment: .trailing, spacing: 8) {
             HStack(spacing: 5) {
                 Image(systemName: "sparkles")
-                Text("STARLIGHTS")
-                    .tracking(1.5)
+                Text("STARLIGHTS").tracking(1.5)
             }
             .font(.system(size: 9, weight: .bold, design: .rounded))
             .foregroundStyle(style.secondary)
@@ -88,41 +87,29 @@ struct QuoteWidgetView: View {
     }
 }
 
-private struct StarlightsQuoteWidget: Widget {
-    let kind: String
-    let title: String
-    let description: String
-    let style: QuoteWidgetStyle
+struct StarlightsLightWidget: Widget {
+    let kind = "StarlightsQuoteWidgetLight"
 
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: QuoteProvider()) { entry in
-            QuoteWidgetView(entry: entry, style: style)
+            QuoteWidgetView(entry: entry, style: .light)
         }
-        .configurationDisplayName(title)
-        .description(description)
+        .configurationDisplayName("استارلایتس · سفید")
+        .description("ویجت سفید با متن مشکی")
         .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
     }
 }
 
-struct StarlightsLightWidget: Widget {
-    var body: some WidgetConfiguration {
-        StarlightsQuoteWidget(
-            kind: "StarlightsQuoteWidgetLight",
-            title: "استارلایتس · سفید",
-            description: "ویجت سفید با متن مشکی",
-            style: .light
-        ).body
-    }
-}
-
 struct StarlightsDarkWidget: Widget {
+    let kind = "StarlightsQuoteWidgetDark"
+
     var body: some WidgetConfiguration {
-        StarlightsQuoteWidget(
-            kind: "StarlightsQuoteWidgetDark",
-            title: "استارلایتس · مشکی",
-            description: "ویجت مشکی با متن سفید",
-            style: .dark
-        ).body
+        StaticConfiguration(kind: kind, provider: QuoteProvider()) { entry in
+            QuoteWidgetView(entry: entry, style: .dark)
+        }
+        .configurationDisplayName("استارلایتس · مشکی")
+        .description("ویجت مشکی با متن سفید")
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
     }
 }
 
