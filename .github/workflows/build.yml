@@ -62,13 +62,18 @@ jobs:
 
       - name: Embed SideStore entitlements
         run: |
-          brew install ldid
+          # Use Procursus' maintained ldid fork; Homebrew's upstream ldid 2.1.5
+          # silently produced empty entitlement dictionaries on this Xcode build.
+          brew install ldid-procursus
+          ldid --version || true
           APP_PATH="build/DerivedData/Build/Products/Release-iphoneos/Starlights.app"
           EXT_PATH="$APP_PATH/PlugIns/StarlightsWidgetExtension.appex"
           APP_EXEC=$(/usr/libexec/PlistBuddy -c "Print :CFBundleExecutable" "$APP_PATH/Info.plist")
           EXT_EXEC=$(/usr/libexec/PlistBuddy -c "Print :CFBundleExecutable" "$EXT_PATH/Info.plist")
           test -f "$APP_PATH/$APP_EXEC"
           test -f "$EXT_PATH/$EXT_EXEC"
+          plutil -lint StarlightsWidget/StarlightsWidget.entitlements
+          plutil -lint StarlightsWidgetExtension/StarlightsWidgetExtension.entitlements
           ldid -SStarlightsWidget/StarlightsWidget.entitlements "$APP_PATH/$APP_EXEC"
           ldid -SStarlightsWidgetExtension/StarlightsWidgetExtension.entitlements "$EXT_PATH/$EXT_EXEC"
           echo "Main app embedded entitlements:"
