@@ -31,25 +31,27 @@ struct QuoteProvider: TimelineProvider {
 }
 
 struct QuoteWidgetView: View {
-    @Environment(\.widgetFamily) private var family
     let entry: QuoteEntry
     let style: QuoteWidgetStyle
 
     var body: some View {
         let settings = WidgetSettings.load(for: style)
-        Text("\u{2067}\(entry.text)\u{2069}")
-            .font(.system(size: settings.fontSize, weight: .medium, design: .rounded))
-            .foregroundStyle(Color(hex: settings.textColor))
-            .multilineTextAlignment(.trailing)
-            .lineSpacing(settings.lineSpacing)
-            .lineLimit(nil)
-            .allowsTightening(true)
-            .minimumScaleFactor(0.35)
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
-            .padding(settings.padding)
-            .environment(\.layoutDirection, .rightToLeft)
-            .containerBackground(Color(hex: settings.backgroundColor), for: .widget)
+        VStack(alignment: .trailing, spacing: 0) {
+            Text(entry.text)
+                .font(.system(size: settings.fontSize, weight: .medium, design: .rounded))
+                .foregroundStyle(Color(hex: settings.textColor))
+                .multilineTextAlignment(.trailing)
+                .lineSpacing(settings.lineSpacing)
+                .lineLimit(nil)
+                .allowsTightening(false)
+                .minimumScaleFactor(0.55)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
+        .padding(settings.padding)
+        .environment(\.layoutDirection, .rightToLeft)
+        .containerBackground(Color(hex: settings.backgroundColor), for: .widget)
     }
 }
 
