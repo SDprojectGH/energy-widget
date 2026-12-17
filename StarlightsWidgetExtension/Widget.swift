@@ -37,7 +37,8 @@ struct QuoteWidgetView: View {
     var body: some View {
         let settings = WidgetSettings.load(for: style)
         VStack(alignment: .trailing, spacing: 0) {
-            Text(entry.text)
+            Text("\u{202B}\(entry.text)\u{202C}")
+                .environment(\.layoutDirection, .rightToLeft)
                 .font(.system(size: settings.fontSize, weight: .medium, design: .rounded))
                 .foregroundStyle(Color(hex: settings.textColor))
                 .multilineTextAlignment(.trailing)
