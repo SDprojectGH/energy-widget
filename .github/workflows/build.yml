@@ -57,18 +57,20 @@ jobs:
             -sdk iphoneos \
             -destination 'generic/platform=iOS' \
             -derivedDataPath build/DerivedData \
-            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_ALLOWED=YES \
+            CODE_SIGNING_REQUIRED=YES \
+            CODE_SIGN_IDENTITY=- \
+            CODE_SIGN_STYLE=Manual \
             build
 
-      - name: Embed App Group entitlements for SideStore
+      - name: Verify App Group entitlements
         run: |
           APP_PATH="build/DerivedData/Build/Products/Release-iphoneos/Starlights.app"
           EXT_PATH="$APP_PATH/PlugIns/StarlightsWidgetExtension.appex"
           test -d "$APP_PATH" || { echo "App bundle missing"; exit 1; }
           test -d "$EXT_PATH" || { echo "Widget extension missing"; exit 1; }
-          codesign --force --sign - --timestamp=none --generate-entitlement-der --entitlements StarlightsWidgetExtension/StarlightsWidgetExtension.entitlements "$EXT_PATH"
-          codesign --force --sign - --timestamp=none --generate-entitlement-der --entitlements StarlightsWidget/StarlightsWidget.entitlements "$APP_PATH"
-          codesign --verify --deep --strict "$APP_PATH"
+          codesign --verify "$EXT_PATH"
+          codesign --verify "$APP_PATH"
           echo "Main app signed entitlements:"
           codesign -d --entitlements :- "$APP_PATH" 2>&1 | tee /tmp/app-entitlements.plist
           echo "Widget extension signed entitlements:"
