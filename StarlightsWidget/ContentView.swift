@@ -5,6 +5,7 @@ struct ContentView: View {
     @State private var text = "برای دریافت متن، دکمه زیر را بزنید."
     @State private var isLoading = false
     @State private var errorMessage: String?
+    @State private var saveMessage: String?
     @State private var selectedStyle: QuoteWidgetStyle = .light
     @State private var lightSettings = WidgetSettings.defaults(for: .light)
     @State private var darkSettings = WidgetSettings.defaults(for: .dark)
@@ -45,7 +46,7 @@ struct ContentView: View {
                         Text("پیش‌نمایش")
                             .font(.headline)
                             .foregroundStyle(.white.opacity(0.8))
-                        Text("\u{2067}\(text)\u{2069}")
+                        Text(text)
                             .font(.system(size: settings.fontSize, weight: .medium, design: .rounded))
                             .foregroundStyle(Color(hex: settings.textColor))
                             .multilineTextAlignment(.trailing)
@@ -53,11 +54,13 @@ struct ContentView: View {
                             .frame(maxWidth: .infinity, minHeight: 125, alignment: .trailing)
                             .padding(settings.padding)
                             .background(Color(hex: settings.backgroundColor), in: RoundedRectangle(cornerRadius: 16))
-                            .environment(\.layoutDirection, .rightToLeft)
                     }
+                    .environment(\.layoutDirection, .rightToLeft)
 
                     Button {
-                        settings.save(for: selectedStyle)
+                        saveMessage = settings.save(for: selectedStyle)
+                            ? "تنظیمات ذخیره شد؛ ویجت برای به‌روزرسانی علامت‌گذاری شد."
+                            : "خطا: دسترسی App Group در امضای SideStore فعال نیست؛ ویجت نمی‌تواند تنظیمات برنامه را بخواند."
                     } label: {
                         Text("ذخیره تنظیمات ویجت")
                             .fontWeight(.semibold)
@@ -67,23 +70,41 @@ struct ContentView: View {
                             .background(Color.purple, in: Capsule())
                     }
 
+                    if let saveMessage {
+                        Text(saveMessage)
+                            .font(.footnote)
+                            .foregroundStyle(saveMessage.hasPrefix("خطا") ? .orange : .green)
+                            .multilineTextAlignment(.center)
+                    }
+
                     Button {
-                        if selectedStyle == .light { lightSettings = .defaults(for: .light) }
-                        else { darkSettings = .defaults(for: .dark) }
-                        settings.save(for: selectedStyle)
+                        let defaults = WidgetSettings.defaults(for: selectedStyle)
+                        if selectedStyle == .light { lightSettings = defaults }
+                        else { darkSettings = defaults }
+                        saveMessage = defaults.save(for: selectedStyle)
+                            ? "تنظیمات پیش‌فرض ذخیره شد."
+                            : "خطا: دسترسی App Group در امضای SideStore فعال نیست."
                     } label: {
                         Text("بازگشت به تنظیمات پیش‌فرض")
                             .font(.footnote)
                             .foregroundStyle(.white.opacity(0.7))
                     }
 
+                    if !WidgetSettings.appGroupAvailable {
+                        Text("هشدار: برنامه به فضای اشتراکی App Group دسترسی ندارد. تا رفع مشکل امضا، تغییرات به ویجت منتقل نمی‌شوند.")
+                            .font(.footnote)
+                            .foregroundStyle(.orange)
+                            .multilineTextAlignment(.center)
+                    }
+
                     Divider().overlay(.white.opacity(0.15))
                     Text(text)
                         .font(.system(size: 19, weight: .medium))
                         .foregroundStyle(.white)
-                        .multilineTextAlignment(.center)
-                        .environment(\.layoutDirection, .rightToLeft)
+                        .multilineTextAlignment(.trailing)
                         .padding(.vertical, 8)
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                        .environment(\.layoutDirection, .rightToLeft)
                     if let errorMessage {
                         Text(errorMessage).font(.footnote).foregroundStyle(.orange)
                     }
