@@ -23,8 +23,15 @@ struct WidgetSettings {
                        fontSize: 17, lineSpacing: 4, padding: 14)
     }
 
+    static var appGroupAvailable: Bool {
+        FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: Self.appGroupID) != nil
+    }
+
     static func load(for style: QuoteWidgetStyle) -> WidgetSettings {
-        guard let store = UserDefaults(suiteName: Self.appGroupID) else { return .defaults(for: style) }
+        guard appGroupAvailable,
+              let store = UserDefaults(suiteName: Self.appGroupID) else {
+            return .defaults(for: style)
+        }
         let base = "widget.\(style.rawValue)."
         let fallback = WidgetSettings.defaults(for: style)
         return WidgetSettings(
@@ -36,15 +43,19 @@ struct WidgetSettings {
         )
     }
 
-    func save(for style: QuoteWidgetStyle) {
-        guard let defaults = UserDefaults(suiteName: Self.appGroupID) else { return }
+    @discardableResult
+    func save(for style: QuoteWidgetStyle) -> Bool {
+        guard Self.appGroupAvailable,
+              let defaults = UserDefaults(suiteName: Self.appGroupID) else { return false }
         let base = "widget.\(style.rawValue)."
         defaults.set(backgroundColor, forKey: base + "background")
         defaults.set(textColor, forKey: base + "text")
         defaults.set(fontSize, forKey: base + "fontSize")
         defaults.set(lineSpacing, forKey: base + "lineSpacing")
         defaults.set(padding, forKey: base + "padding")
+        let saved = defaults.synchronize()
         WidgetCenter.shared.reloadAllTimelines()
+        return saved
     }
 
     static let appGroupID = "group.ir.starlights.energywidget"
