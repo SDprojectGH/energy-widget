@@ -60,33 +60,6 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             build
 
-      - name: Embed SideStore entitlements
-        run: |
-          APP_PATH="build/DerivedData/Build/Products/Release-iphoneos/Starlights.app"
-          EXT_PATH="$APP_PATH/PlugIns/StarlightsWidgetExtension.appex"
-          test -d "$APP_PATH"
-          test -d "$EXT_PATH"
-          plutil -lint StarlightsWidget/StarlightsWidget.entitlements
-          plutil -lint StarlightsWidgetExtension/StarlightsWidgetExtension.entitlements
-
-          # Use Apple's codesign to create ad-hoc signatures carrying the App Group.
-          # Sign the embedded widget first, then the containing app.
-          /usr/bin/codesign --force --sign - --timestamp=none \
-            --entitlements StarlightsWidgetExtension/StarlightsWidgetExtension.entitlements \
-            "$EXT_PATH"
-          /usr/bin/codesign --force --sign - --timestamp=none \
-            --entitlements StarlightsWidget/StarlightsWidget.entitlements \
-            "$APP_PATH"
-
-          echo "Main app embedded entitlements:"
-          /usr/bin/codesign -d --entitlements :- "$APP_PATH" 2>/dev/null | tee /tmp/app-entitlements.plist
-          echo "Widget extension embedded entitlements:"
-          /usr/bin/codesign -d --entitlements :- "$EXT_PATH" 2>/dev/null | tee /tmp/ext-entitlements.plist
-          grep -F "group.ir.starlights.energywidget" /tmp/app-entitlements.plist
-          grep -F "group.ir.starlights.energywidget" /tmp/ext-entitlements.plist
-          /usr/bin/codesign --verify --strict "$EXT_PATH"
-          /usr/bin/codesign --verify --strict "$APP_PATH"
-
       - name: Package IPA
         run: |
           APP_PATH="build/DerivedData/Build/Products/Release-iphoneos/Starlights.app"
