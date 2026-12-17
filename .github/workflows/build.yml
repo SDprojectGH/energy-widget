@@ -66,17 +66,13 @@ jobs:
           EXT_PATH="$APP_PATH/PlugIns/StarlightsWidgetExtension.appex"
           test -d "$APP_PATH" || { echo "App bundle missing"; exit 1; }
           test -d "$EXT_PATH" || { echo "Widget extension missing"; exit 1; }
-          # Sign the extension first, then the containing app. This embeds the
-          # requested entitlements so SideStore can provision App Groups for both.
           codesign --force --sign - --timestamp=none --generate-entitlement-der --entitlements StarlightsWidgetExtension/StarlightsWidgetExtension.entitlements "$EXT_PATH"
           codesign --force --sign - --timestamp=none --generate-entitlement-der --entitlements StarlightsWidget/StarlightsWidget.entitlements "$APP_PATH"
           codesign --verify --deep --strict "$APP_PATH"
-          codesign -d --entitlements :- "$APP_PATH" > /tmp/app-entitlements.plist 2>/tmp/app-codesign.log || { cat /tmp/app-codesign.log; exit 1; }
-          codesign -d --entitlements :- "$EXT_PATH" > /tmp/ext-entitlements.plist 2>/tmp/ext-codesign.log || { cat /tmp/ext-codesign.log; exit 1; }
-          echo "Main app entitlements:"
-          cat /tmp/app-entitlements.plist
-          echo "Widget extension entitlements:"
-          cat /tmp/ext-entitlements.plist
+          echo "Main app signed entitlements:"
+          codesign -d --entitlements :- "$APP_PATH" 2>&1 | tee /tmp/app-entitlements.plist
+          echo "Widget extension signed entitlements:"
+          codesign -d --entitlements :- "$EXT_PATH" 2>&1 | tee /tmp/ext-entitlements.plist
           grep -F "group.ir.starlights.energywidget" /tmp/app-entitlements.plist
           grep -F "group.ir.starlights.energywidget" /tmp/ext-entitlements.plist
 
