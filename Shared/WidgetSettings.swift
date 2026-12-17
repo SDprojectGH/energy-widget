@@ -1,0 +1,70 @@
+import SwiftUI
+import WidgetKit
+import UIKit
+
+enum QuoteWidgetStyle: String, CaseIterable, Identifiable {
+    case light
+    case dark
+    var id: String { rawValue }
+    var title: String { self == .light ? "سفید" : "مشکی" }
+    var defaultBackground: String { self == .light ? "#FFFFFF" : "#000000" }
+    var defaultText: String { self == .light ? "#000000" : "#FFFFFF" }
+}
+
+struct WidgetSettings {
+    var backgroundColor: String
+    var textColor: String
+    var fontSize: Double
+    var lineSpacing: Double
+    var padding: Double
+
+    static func defaults(for style: QuoteWidgetStyle) -> WidgetSettings {
+        WidgetSettings(backgroundColor: style.defaultBackground, textColor: style.defaultText,
+                       fontSize: 17, lineSpacing: 4, padding: 14)
+    }
+
+    static func load(for style: QuoteWidgetStyle) -> WidgetSettings {
+        guard let defaults = UserDefaults(suiteName: appGroupID) else { return .defaults(for: style) }
+        let base = "widget.\(style.rawValue)."
+        let fallback = defaults(for: style)
+        return WidgetSettings(
+            backgroundColor: defaults.string(forKey: base + "background") ?? fallback.backgroundColor,
+            textColor: defaults.string(forKey: base + "text") ?? fallback.textColor,
+            fontSize: defaults.object(forKey: base + "fontSize") == nil ? fallback.fontSize : defaults.double(forKey: base + "fontSize"),
+            lineSpacing: defaults.object(forKey: base + "lineSpacing") == nil ? fallback.lineSpacing : defaults.double(forKey: base + "lineSpacing"),
+            padding: defaults.object(forKey: base + "padding") == nil ? fallback.padding : defaults.double(forKey: base + "padding")
+        )
+    }
+
+    func save(for style: QuoteWidgetStyle) {
+        guard let defaults = UserDefaults(suiteName: appGroupID) else { return }
+        let base = "widget.\(style.rawValue)."
+        defaults.set(backgroundColor, forKey: base + "background")
+        defaults.set(textColor, forKey: base + "text")
+        defaults.set(fontSize, forKey: base + "fontSize")
+        defaults.set(lineSpacing, forKey: base + "lineSpacing")
+        defaults.set(padding, forKey: base + "padding")
+        WidgetCenter.shared.reloadAllTimelines()
+    }
+
+    static let appGroupID = "group.ir.starlights.energywidget"
+}
+
+extension Color {
+    init(hex: String) {
+        let value = hex.trimmingCharacters(in: CharacterSet.alphanumerics.inverted)
+        let number = UInt64(value, radix: 16) ?? 0
+        self.init(.sRGB, red: Double((number >> 16) & 0xFF) / 255,
+                  green: Double((number >> 8) & 0xFF) / 255,
+                  blue: Double(number & 0xFF) / 255, opacity: 1)
+    }
+}
+
+extension Color {
+    func toHex() -> String {
+        let ui = UIColor(self)
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        ui.getRed(&r, green: &g, blue: &b, alpha: &a)
+        return String(format: "#%02X%02X%02X", Int(r * 255), Int(g * 255), Int(b * 255))
+    }
+}

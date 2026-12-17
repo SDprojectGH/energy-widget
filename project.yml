@@ -10,12 +10,15 @@ targets:
     sources:
       - path: StarlightsWidget
       - path: Shared
+    entitlements:
+      path: StarlightsWidget/StarlightsWidget.entitlements
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: ir.starlights.energywidget
         PRODUCT_NAME: Starlights
         INFOPLIST_KEY_CFBundleDisplayName: Starlights
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGN_ENTITLEMENTS: StarlightsWidget/StarlightsWidget.entitlements
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
@@ -29,6 +32,8 @@ targets:
     sources:
       - path: StarlightsWidgetExtension
       - path: Shared
+    entitlements:
+      path: StarlightsWidgetExtension/StarlightsWidgetExtension.entitlements
     info:
       path: StarlightsWidgetExtension/Info.plist
     settings:
@@ -37,6 +42,7 @@ targets:
         PRODUCT_NAME: StarlightsWidgetExtension
         INFOPLIST_KEY_CFBundleDisplayName: Starlights Widget
         INFOPLIST_KEY_NSExtension_NSExtensionPointIdentifier: com.apple.widgetkit-extension
+        CODE_SIGN_ENTITLEMENTS: StarlightsWidgetExtension/StarlightsWidgetExtension.entitlements
         GENERATE_INFOPLIST_FILE: NO
         APPLICATION_EXTENSION_API_ONLY: YES
         SKIP_INSTALL: YES

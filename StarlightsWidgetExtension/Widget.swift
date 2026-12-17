@@ -30,70 +30,49 @@ struct QuoteProvider: TimelineProvider {
     }
 }
 
-enum QuoteWidgetStyle {
-    case light
-    case dark
-
-    var background: Color { self == .light ? .white : .black }
-    var foreground: Color { self == .light ? .black : .white }
-    var secondary: Color { self == .light ? .black.opacity(0.42) : .white.opacity(0.48) }
-}
-
 struct QuoteWidgetView: View {
     @Environment(\.widgetFamily) private var family
     let entry: QuoteEntry
     let style: QuoteWidgetStyle
 
-    private var quoteFontSize: CGFloat {
-        let length = entry.text.count
-        switch family {
-        case .systemSmall:
-            return length > 115 ? 11 : (length > 75 ? 12 : 14)
-        case .systemMedium:
-            return length > 210 ? 13 : (length > 130 ? 15 : 18)
-        default:
-            return length > 330 ? 15 : (length > 210 ? 17 : 21)
-        }
-    }
-
     var body: some View {
+        let settings = WidgetSettings.load(for: style)
         Text("\u{2067}\(entry.text)\u{2069}")
-            .font(.system(size: quoteFontSize, weight: .medium, design: .rounded))
-            .foregroundStyle(style.foreground)
+            .font(.system(size: settings.fontSize, weight: .medium, design: .rounded))
+            .foregroundStyle(Color(hex: settings.textColor))
             .multilineTextAlignment(.trailing)
+            .lineSpacing(settings.lineSpacing)
             .lineLimit(nil)
             .allowsTightening(true)
             .minimumScaleFactor(0.35)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
-            .padding(family == .systemSmall ? 10 : 14)
+            .padding(settings.padding)
             .environment(\.layoutDirection, .rightToLeft)
-            .containerBackground(style.background, for: .widget)
+            .containerBackground(Color(hex: settings.backgroundColor), for: .widget)
     }
 }
 
 struct StarlightsLightWidget: Widget {
     let kind = "StarlightsQuoteWidgetLight"
-
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: QuoteProvider()) { entry in
             QuoteWidgetView(entry: entry, style: .light)
         }
         .configurationDisplayName("استارلایتس · سفید")
-        .description("ویجت سفید با متن مشکی")
+        .description("ویجت با ظاهر قابل تنظیم")
         .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
     }
 }
 
 struct StarlightsDarkWidget: Widget {
     let kind = "StarlightsQuoteWidgetDark"
-
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: QuoteProvider()) { entry in
             QuoteWidgetView(entry: entry, style: .dark)
         }
         .configurationDisplayName("استارلایتس · مشکی")
-        .description("ویجت مشکی با متن سفید")
+        .description("ویجت با ظاهر قابل تنظیم")
         .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
     }
 }
