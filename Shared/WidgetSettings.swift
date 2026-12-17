@@ -23,13 +23,30 @@ struct WidgetSettings {
                        fontSize: 17, lineSpacing: 4, padding: 14)
     }
 
+    // SideStore appends the free-team identifier to provisioned App Group IDs.
+    // Prefer that runtime identifier, while retaining the unsuffixed ID for Xcode installs.
+    static let appGroupIDs = [
+        "group.ir.starlights.energywidget.G89KJY2877",
+        "group.ir.starlights.energywidget"
+    ]
+
+    static var resolvedAppGroupID: String? {
+        appGroupIDs.first {
+            FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: $0) != nil
+        }
+    }
+
     static var appGroupAvailable: Bool {
-        FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: Self.appGroupID) != nil
+        resolvedAppGroupID != nil
+    }
+
+    private static func sharedStore() -> UserDefaults? {
+        guard let groupID = resolvedAppGroupID else { return nil }
+        return UserDefaults(suiteName: groupID)
     }
 
     static func load(for style: QuoteWidgetStyle) -> WidgetSettings {
-        guard appGroupAvailable,
-              let store = UserDefaults(suiteName: Self.appGroupID) else {
+        guard let store = sharedStore() else {
             return .defaults(for: style)
         }
         let base = "widget.\(style.rawValue)."
@@ -45,8 +62,7 @@ struct WidgetSettings {
 
     @discardableResult
     func save(for style: QuoteWidgetStyle) -> Bool {
-        guard Self.appGroupAvailable,
-              let defaults = UserDefaults(suiteName: Self.appGroupID) else { return false }
+        guard let defaults = Self.sharedStore() else { return false }
         let base = "widget.\(style.rawValue)."
         defaults.set(backgroundColor, forKey: base + "background")
         defaults.set(textColor, forKey: base + "text")
@@ -58,7 +74,7 @@ struct WidgetSettings {
         return saved
     }
 
-    static let appGroupID = "group.ir.starlights.energywidget"
+    
 }
 
 extension Color {
