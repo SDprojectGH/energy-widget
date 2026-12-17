@@ -24,13 +24,13 @@ struct WidgetSettings {
     }
 
     static func load(for style: QuoteWidgetStyle) -> WidgetSettings {
-        guard let defaults = UserDefaults(suiteName: appGroupID) else { return .defaults(for: style) }
+        guard let store = UserDefaults(suiteName: appGroupID) else { return .defaults(for: style) }
         let base = "widget.\(style.rawValue)."
-        let fallback = defaults(for: style)
+        let fallback = WidgetSettings.defaults(for: style)
         return WidgetSettings(
-            backgroundColor: defaults.string(forKey: base + "background") ?? fallback.backgroundColor,
+            backgroundColor: store.string(forKey: base + "background") ?? fallback.backgroundColor,
             textColor: defaults.string(forKey: base + "text") ?? fallback.textColor,
-            fontSize: defaults.object(forKey: base + "fontSize") == nil ? fallback.fontSize : defaults.double(forKey: base + "fontSize"),
+            fontSize: store.object(forKey: base + "fontSize") == nil ? fallback.fontSize : store.double(forKey: base + "fontSize"),
             lineSpacing: defaults.object(forKey: base + "lineSpacing") == nil ? fallback.lineSpacing : defaults.double(forKey: base + "lineSpacing"),
             padding: defaults.object(forKey: base + "padding") == nil ? fallback.padding : defaults.double(forKey: base + "padding")
         )
