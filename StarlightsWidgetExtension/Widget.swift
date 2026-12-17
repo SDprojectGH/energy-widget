@@ -57,33 +57,18 @@ struct QuoteWidgetView: View {
     }
 
     var body: some View {
-        VStack(alignment: .trailing, spacing: 8) {
-            HStack(spacing: 5) {
-                Image(systemName: "sparkles")
-                Text("STARLIGHTS").tracking(1.5)
-            }
-            .font(.system(size: 9, weight: .bold, design: .rounded))
-            .foregroundStyle(style.secondary)
-            .frame(maxWidth: .infinity, alignment: .trailing)
-
-            Text(entry.text)
-                .font(.system(size: quoteFontSize, weight: .medium, design: .rounded))
-                .foregroundStyle(style.foreground)
-                .multilineTextAlignment(.trailing)
-                .lineLimit(nil)
-                .allowsTightening(true)
-                .minimumScaleFactor(0.35)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
-
-            Text("starlights.ir")
-                .font(.system(size: 8, weight: .medium))
-                .foregroundStyle(style.secondary)
-                .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .padding(family == .systemSmall ? 10 : 14)
-        .environment(\.layoutDirection, .rightToLeft)
-        .containerBackground(style.background, for: .widget)
+        Text("\u{2067}\(entry.text)\u{2069}")
+            .font(.system(size: quoteFontSize, weight: .medium, design: .rounded))
+            .foregroundStyle(style.foreground)
+            .multilineTextAlignment(.trailing)
+            .lineLimit(nil)
+            .allowsTightening(true)
+            .minimumScaleFactor(0.35)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
+            .padding(family == .systemSmall ? 10 : 14)
+            .environment(\.layoutDirection, .rightToLeft)
+            .containerBackground(style.background, for: .widget)
     }
 }
 
