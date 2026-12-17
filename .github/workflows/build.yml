@@ -71,8 +71,14 @@ jobs:
           codesign --force --sign - --timestamp=none --generate-entitlement-der --entitlements StarlightsWidgetExtension/StarlightsWidgetExtension.entitlements "$EXT_PATH"
           codesign --force --sign - --timestamp=none --generate-entitlement-der --entitlements StarlightsWidget/StarlightsWidget.entitlements "$APP_PATH"
           codesign --verify --deep --strict "$APP_PATH"
-          codesign -d --entitlements :- "$APP_PATH" 2>&1 | grep -F "group.ir.starlights.energywidget"
-          codesign -d --entitlements :- "$EXT_PATH" 2>&1 | grep -F "group.ir.starlights.energywidget"
+          codesign -d --entitlements :- "$APP_PATH" > /tmp/app-entitlements.plist 2>/tmp/app-codesign.log || { cat /tmp/app-codesign.log; exit 1; }
+          codesign -d --entitlements :- "$EXT_PATH" > /tmp/ext-entitlements.plist 2>/tmp/ext-codesign.log || { cat /tmp/ext-codesign.log; exit 1; }
+          echo "Main app entitlements:"
+          cat /tmp/app-entitlements.plist
+          echo "Widget extension entitlements:"
+          cat /tmp/ext-entitlements.plist
+          grep -F "group.ir.starlights.energywidget" /tmp/app-entitlements.plist
+          grep -F "group.ir.starlights.energywidget" /tmp/ext-entitlements.plist
 
       - name: Package IPA
         run: |
