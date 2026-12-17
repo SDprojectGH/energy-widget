@@ -23,26 +23,15 @@ struct WidgetSettings {
                        fontSize: 17, lineSpacing: 4, padding: 14)
     }
 
-    // SideStore appends the free-team identifier to provisioned App Group IDs.
-    // Prefer that runtime identifier, while retaining the unsuffixed ID for Xcode installs.
-    static let appGroupIDs = [
-        "group.ir.starlights.energywidget.G89KJY2877",
-        "group.ir.starlights.energywidget"
-    ]
-
-    static var resolvedAppGroupID: String? {
-        appGroupIDs.first {
-            FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: $0) != nil
-        }
-    }
+    static let appGroupID = "group.ir.starlights.energywidget"
 
     static var appGroupAvailable: Bool {
-        resolvedAppGroupID != nil
+        FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroupID) != nil
     }
 
     private static func sharedStore() -> UserDefaults? {
-        guard let groupID = resolvedAppGroupID else { return nil }
-        return UserDefaults(suiteName: groupID)
+        guard appGroupAvailable else { return nil }
+        return UserDefaults(suiteName: appGroupID)
     }
 
     static func load(for style: QuoteWidgetStyle) -> WidgetSettings {
@@ -73,8 +62,6 @@ struct WidgetSettings {
         WidgetCenter.shared.reloadAllTimelines()
         return saved
     }
-
-    
 }
 
 extension Color {
